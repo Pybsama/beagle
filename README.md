@@ -212,6 +212,11 @@ GHCR beagle lists the repositories of a user or organization (a namespace)
 instead, see [Docker Hub](#docker-hub) and [GHCR](#ghcr). A namespace with a
 slash after it, like `docker.io/bitnami/`, is always taken as one.
 
+In a namespace, press `o` to cycle through name, most pulls, most stars
+and most recently updated. The header marks the current order and skips
+columns the registry doesn't provide. On GHCR, `o` switches between name
+and last update.
+
 ### Saving files
 
 `p` saves what you look at to a file. beagle asks where, suggesting a name,
@@ -759,7 +764,7 @@ for them.
 | `p`              | Save the selected layer, manifest or file, or the content shown, to a file |
 | `P`              | Save the tag or manifest with everything attached as an OCI image layout |
 | `a`              | Show/hide `sha256-*` tags (hidden at first), findings resolved by VEX, or all paths in the file browser |
-| `o`              | Sort tags: registry order / version / newest / name; files: by size / name |
+| `o`              | Sort namespace repositories (name / pulls / stars / updated), tags (registry order / version / newest / name) or files (size / name) |
 | `t`              | Show times as timestamps / age                      |
 | `←` `→` / `h` `l` | Scroll columns sideways when they do not fit       |
 | `/`              | Filter the current list, or search the text shown   |

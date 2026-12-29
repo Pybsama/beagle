@@ -539,6 +539,51 @@ func TestDockerHubNamespace(t *testing.T) {
 	h.expect("official", "repositories(library)[1]", "library/nginx")
 }
 
+func TestNamespaceSort(t *testing.T) {
+	r := ocitest.New()
+	for _, name := range []string{"api", "cli", "docs", "web"} {
+		r.PushBlob("acme/"+name, "text/plain", []byte(name))
+	}
+	hub := &ocitest.Hub{
+		Registry:  r,
+		Pulls:     map[string]int64{"acme/web": 1201, "acme/api": 1200},
+		Stars:     map[string]int{"acme/cli": 8, "acme/docs": 8},
+		PushTimes: map[string]time.Time{"acme/docs:v1": time.Date(2026, 11, 3, 10, 0, 0, 0, time.UTC)},
+	}
+	hc := dockerhub.New(nil)
+	hc.BaseURL = hub.Start(t)
+	h := newHarness(t, r, Options{Lister: hc, Namespace: "acme"})
+	check := func(hint string, names ...string) {
+		t.Helper()
+		s := h.expect(names[0], hint)
+		for _, name := range names {
+			var ok bool
+			if _, s, ok = strings.Cut(s, "acme/"+name); !ok {
+				t.Fatalf("want %v in order for %s:\n%s", names, hint, h.screen("order"))
+			}
+		}
+	}
+	check("[name]/pulls/stars/updated", "api", "cli", "docs", "web")
+	h.key("o")
+	check("name/[pulls]/stars/updated", "web", "api", "cli", "docs")
+	h.key("ctrl+r")
+	check("name/[pulls]/stars/updated", "web", "api", "cli", "docs")
+	h.key("o")
+	check("name/pulls/[stars]/updated", "cli", "docs", "api", "web")
+	h.key("o")
+	check("name/pulls/stars/[updated]", "docs", "api", "cli", "web")
+	h.key("o")
+	check("[name]/pulls/stars/updated", "api", "cli", "docs", "web")
+
+	// GHCR has neither pulls nor stars.
+	r, gh := ghcrRegistry(t)
+	h = newHarness(t, r, Options{Lister: gh, Namespace: "acme"})
+	h.key("o")
+	check("name/[updated]", "tools/cli", "app", "internal")
+	h.key("o")
+	check("[name]/updated", "app", "internal", "tools/cli")
+}
+
 // TestDockerHubAnonymousLimit shows the pages Docker Hub gives anonymous
 // users and says why the rest is missing.
 func TestDockerHubAnonymousLimit(t *testing.T) {
